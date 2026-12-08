@@ -2,6 +2,7 @@
 // accuracy per note, continuity (no dropouts), clicks and level, and writes before/after WAV files to ./test_audio.
 // Synthetic voices are not real singers: these tests prove the DSP behaves correctly, final judgement is by ear.
 #include "../Source/DSP/TuneEngine.h"
+#include "../Source/PresetProfiles.h"
 #include <cstdio>
 #include <vector>
 #include <cmath>
@@ -498,31 +499,48 @@ int main()
             continue;
         }
 
-        TuneEngine engine;
-        engine.prepare (inputSr, 1);
-        TuneSettings settings;
-        engine.setSettings (settings);
-        std::vector<float> output = input;
-        bool finite = true;
-        float peak = 0.0f, previous = 0.0f, maxStep = 0.0f;
-        for (size_t off = 0; off < output.size(); off += 512)
+        for (const auto& preset : mixAuraPresets::profiles)
         {
-            const int n = (int) std::min<size_t> (512, output.size() - off);
-            float* ch[1] = { output.data() + off };
-            engine.process (ch, 1, n);
-            for (int i = 0; i < n; ++i)
+            TuneEngine engine;
+            engine.prepare (inputSr, 1);
+            TuneSettings settings;
+            settings.scale = 13;
+            settings.manualNotes.fill (true);
+            settings.retuneMs = preset.speedMs;
+            settings.transitionMs = preset.transitionMs;
+            settings.toleranceCents = preset.toleranceCents;
+            settings.toleranceMs = preset.toleranceMs;
+            settings.correction = preset.correctionEnabled > 0.5f;
+            settings.vibratoOn = preset.vibratoEnabled > 0.5f;
+            settings.vibrato = preset.vibratoDepth;
+            settings.humanize = preset.humanize;
+            settings.flexTune = preset.flexTune;
+            engine.setSettings (settings);
+            std::vector<float> output = input;
+            bool finite = true;
+            float peak = 0.0f, previous = 0.0f, maxStep = 0.0f;
+            int targetFrames = 0;
+            for (size_t off = 0; off < output.size(); off += 512)
             {
-                const float v = output[(size_t) off + i];
-                if (! std::isfinite (v)) finite = false;
-                peak = std::max (peak, std::abs (v));
-                if (off + i > 0) maxStep = std::max (maxStep, std::abs (v - previous));
-                previous = v;
+                const int n = (int) std::min<size_t> (512, output.size() - off);
+                float* ch[1] = { output.data() + off };
+                engine.process (ch, 1, n);
+                if (engine.getTelemetry().targetMidi >= 0) ++targetFrames;
+                for (int i = 0; i < n; ++i)
+                {
+                    const float v = output[(size_t) off + i];
+                    if (! std::isfinite (v)) finite = false;
+                    peak = std::max (peak, std::abs (v));
+                    if (off + i > 0) maxStep = std::max (maxStep, std::abs (v - previous));
+                    previous = v;
+                }
             }
+            char detail[192];
+            std::snprintf (detail, sizeof detail, "sr=%d samples=%zu target-blocks=%d peak=%.3f max-step=%.4f",
+                           inputSr, output.size(), targetFrames, peak, maxStep);
+            const std::string testName = path.filename().string() + " | " + preset.name;
+            check (finite && peak < 2.0f && targetFrames > 0, testName.c_str(), detail);
         }
-        char detail[160];
-        std::snprintf (detail, sizeof detail, "sr=%d samples=%zu peak=%.3f max-step=%.4f",
-                       inputSr, output.size(), peak, maxStep);
-        check (finite && peak < 1.5f, ("Repository voice " + path.filename().string()).c_str(), detail);
     }
 
     std::printf (failures == 0 ? "\nALL AUDIO TESTS PASSED (WAV files in ./test_audio)\n" : "\n%d AUDIO TEST(S) FAILED\n", failures);

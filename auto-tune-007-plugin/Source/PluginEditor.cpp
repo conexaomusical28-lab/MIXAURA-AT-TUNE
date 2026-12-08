@@ -1,4 +1,5 @@
 #include "PluginEditor.h"
+#include "PresetProfiles.h"
 
 using namespace juce;
 
@@ -9,23 +10,6 @@ constexpr float baseW = 1240.0f, baseH = 900.0f;
 String keyName (int key, int scale) { return noteNames()[key] + (scale == 2 ? " menor" : " Maior"); }
 String noteWithOctave (int midi) { return midi < 0 ? String ("--") : noteNames()[midi % 12] + String (midi / 12 - 1); }
 
-struct Preset
-{
-    const char* name;
-    float speed, transition, tolCents, tolTime, vibOn, vibDepth, humanize, flexTune;
-};
-const Preset presets[] = {
-    // Premium 2027 preset naming; DSP values remain matched to the browser edition.
-    { "01 - Aura Signature",     35.0f,  45.0f,  0.0f,   0.0f, 1.0f, 1.00f, 0.12f, 0.10f },
-    { "02 - Hyper Tune",          4.0f,  12.0f,  0.0f,   0.0f, 1.0f, 0.25f, 0.00f, 0.00f },
-    { "03 - Velvet Tone",        60.0f, 200.0f, 10.0f,  55.0f, 1.0f, 1.00f, 0.45f, 0.50f },
-    { "04 - Pure Vocal",         40.0f, 150.0f,  5.0f,  30.0f, 1.0f, 1.00f, 0.30f, 0.30f },
-    { "05 - Modern Lead",        24.0f, 100.0f,  0.0f,  15.0f, 1.0f, 0.90f, 0.20f, 0.15f },
-    { "06 - Soul Velvet",        55.0f, 210.0f,  5.0f,  45.0f, 1.0f, 1.00f, 0.40f, 0.40f },
-    { "07 - Trap Identity",      25.0f,  90.0f,  0.0f,  15.0f, 1.0f, 0.85f, 0.15f, 0.10f },
-    { "08 - Hard Correction",     0.0f,   0.0f,  0.0f,   0.0f, 0.0f, 0.00f, 0.00f, 0.00f },
-    { "09 - Studio Natural",     65.0f, 180.0f,  4.0f,  35.0f, 1.0f, 1.00f, 0.45f, 0.60f },
-};
 } // namespace
 
 AutoTune007Editor::AutoTune007Editor (AutoTune007Processor& p) : AudioProcessorEditor (&p), proc (p)
@@ -34,7 +18,7 @@ AutoTune007Editor::AutoTune007Editor (AutoTune007Processor& p) : AudioProcessorE
     auto& ap = proc.apvts;
 
     // ---- top bar
-    for (auto& pr : presets) presetBox.addItem (String ("Preset: ") + pr.name, presetBox.getNumItems() + 1);
+    for (const auto& pr : mixAuraPresets::profiles) presetBox.addItem (String ("Preset: ") + pr.name, presetBox.getNumItems() + 1);
     presetBox.setTextWhenNothingSelected ("Preset: --");
     presetBox.onChange = [this] { if (presetBox.getSelectedItemIndex() >= 0) loadPreset (presetBox.getSelectedItemIndex()); };
     prevPreset.onClick = [this] { presetBox.setSelectedItemIndex ((jmax (0, presetBox.getSelectedItemIndex()) + presetBox.getNumItems() - 1) % presetBox.getNumItems()); };
@@ -222,13 +206,14 @@ float AutoTune007Editor::getParam (const char* id) const { return proc.apvts.get
 
 void AutoTune007Editor::loadPreset (int index)
 {
-    const auto& p = presets[jlimit (0, (int) std::size (presets) - 1, index)];
-    setParam (ParamIDs::retune, p.speed);
-    setParam (ParamIDs::transition, p.transition);
-    setParam (ParamIDs::tolCents, p.tolCents);
-    setParam (ParamIDs::tolTime, p.tolTime);
-    setParam (ParamIDs::vibratoOn, p.vibOn);
-    setParam (ParamIDs::vibrato, p.vibDepth);
+    const auto& p = mixAuraPresets::profiles[(size_t) jlimit (0, (int) mixAuraPresets::profiles.size() - 1, index)];
+    setParam (ParamIDs::retune, p.speedMs);
+    setParam (ParamIDs::transition, p.transitionMs);
+    setParam (ParamIDs::tolCents, p.toleranceCents);
+    setParam (ParamIDs::tolTime, p.toleranceMs);
+    setParam (ParamIDs::correction, p.correctionEnabled);
+    setParam (ParamIDs::vibratoOn, p.vibratoEnabled);
+    setParam (ParamIDs::vibrato, p.vibratoDepth);
     setParam (ParamIDs::humanize, p.humanize);
     setParam (ParamIDs::flexTune, p.flexTune);
 }
