@@ -100,7 +100,6 @@ AutoTune007Editor::AutoTune007Editor (AutoTune007Processor& p) : AudioProcessorE
     valNote.setColour (Label::textColourId, AuraColours::neonLight);
     for (auto* l : { &lblIn, &lblNote, &lblCents, &lblOut }) l->setJustificationType (Justification::centred);
     addAndMakeVisible (graph);
-    graph.setTooltip ("Grafico de pitch em tempo real: linha branca = voz detectada; linha neon = voz corrigida; linha dourada = nota-alvo.");
     addAndMakeVisible (inMeter);
     addAndMakeVisible (outMeter);
 
