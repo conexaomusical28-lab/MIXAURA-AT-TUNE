@@ -114,7 +114,7 @@ int main()
         run ("Flex 100% small deviation 222Hz passes", sr, 222, flex, 222.0); // protected expressive zone
         run ("Flex 100% chromatic 230Hz stays 230Hz", sr, 230.0, flex, 230.0);
         TuneSettings noFlex = chrom; noFlex.flexTune = 0.0f;
-        run ("Flex OFF leaves chromatic 222Hz", sr, 222, noFlex, 222.0);
+        run ("Flex OFF corrects 222Hz to A3", sr, 222, noFlex, 220.0);
     }
 
     // continuity: 30 ms gap inside a phrase must not cut the voice after it
