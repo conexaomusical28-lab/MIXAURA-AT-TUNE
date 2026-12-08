@@ -16,15 +16,15 @@ struct Preset
 };
 const Preset presets[] = {
     // Premium 2027 preset naming; DSP values remain matched to the browser edition.
-    { "01 - Mix Aura Signature", 35.0f,  45.0f,  0.0f,   0.0f, 1.0f, 1.00f, 0.12f, 0.10f },
-    { "02 - Heavy Auto-Tune",     4.0f,  12.0f,  0.0f,   0.0f, 1.0f, 0.25f, 0.00f, 0.00f },
-    { "03 - Velvet Natural",     60.0f, 200.0f, 10.0f,  55.0f, 1.0f, 1.00f, 0.45f, 0.50f },
-    { "04 - Pure Vocal Studio",  40.0f, 150.0f,  5.0f,  30.0f, 1.0f, 1.00f, 0.30f, 0.30f },
-    { "05 - Modern Pop Gloss",   24.0f, 100.0f,  0.0f,  15.0f, 1.0f, 0.90f, 0.20f, 0.15f },
-    { "06 - Soul & R&B Silk",    55.0f, 210.0f,  5.0f,  45.0f, 1.0f, 1.00f, 0.40f, 0.40f },
-    { "07 - Melodic Trap Flow",  25.0f,  90.0f,  0.0f,  15.0f, 1.0f, 0.85f, 0.15f, 0.10f },
-    { "08 - HyperTune FX",        0.0f,   0.0f,  0.0f,   0.0f, 0.0f, 0.00f, 0.00f, 0.00f },
-    { "09 - Studio Manual",      65.0f, 180.0f,  4.0f,  35.0f, 1.0f, 1.00f, 0.45f, 0.60f },
+    { "01 - Aura Signature",     35.0f,  45.0f,  0.0f,   0.0f, 1.0f, 1.00f, 0.12f, 0.10f },
+    { "02 - Hyper Tune",          4.0f,  12.0f,  0.0f,   0.0f, 1.0f, 0.25f, 0.00f, 0.00f },
+    { "03 - Velvet Tone",        60.0f, 200.0f, 10.0f,  55.0f, 1.0f, 1.00f, 0.45f, 0.50f },
+    { "04 - Pure Vocal",         40.0f, 150.0f,  5.0f,  30.0f, 1.0f, 1.00f, 0.30f, 0.30f },
+    { "05 - Modern Lead",        24.0f, 100.0f,  0.0f,  15.0f, 1.0f, 0.90f, 0.20f, 0.15f },
+    { "06 - Soul Velvet",        55.0f, 210.0f,  5.0f,  45.0f, 1.0f, 1.00f, 0.40f, 0.40f },
+    { "07 - Trap Identity",      25.0f,  90.0f,  0.0f,  15.0f, 1.0f, 0.85f, 0.15f, 0.10f },
+    { "08 - Hard Correction",     0.0f,   0.0f,  0.0f,   0.0f, 0.0f, 0.00f, 0.00f, 0.00f },
+    { "09 - Studio Natural",     65.0f, 180.0f,  4.0f,  35.0f, 1.0f, 1.00f, 0.45f, 0.60f },
 };
 } // namespace
 
