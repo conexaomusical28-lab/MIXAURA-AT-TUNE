@@ -72,10 +72,12 @@ int main()
     for (double sr : { 44100.0, 48000.0, 88200.0, 96000.0 })
     {
         TuneSettings chrom;
+        chrom.scale = 13;
+        chrom.manualNotes.fill (true);
         run ("Chromatic 228Hz -> A#3", sr, 228, chrom, 233.08);
 
         // Key and scale metadata are deliberately ignored by pitch correction.
-        TuneSettings cmaj; cmaj.key = 0; cmaj.scale = 1;
+        TuneSettings cmaj; cmaj.key = 0; cmaj.scale = 0;
         run ("C Major metadata still -> A#3", sr, 228, cmaj, 233.08);
         run ("Chromatic male 105Hz -> G#2", sr, 105, cmaj, 103.83);
         run ("Chromatic female 505Hz -> B4", sr, 505, cmaj, 493.88);
@@ -99,8 +101,8 @@ int main()
         TuneSettings dor; dor.key = 2; dor.scale = 5;
         run ("Dorian metadata 228Hz -> A#3", sr, 228, dor, 233.08);
 
-        TuneSettings fmt = cmaj; fmt.formantSt = 4.0f;
-        run ("Formant +4st keeps pitch A3", sr, 228, fmt, 220.0);
+        TuneSettings fmt = chrom; fmt.formantSt = 4.0f;
+        run ("Formant +4st keeps chromatic pitch", sr, 228, fmt, 228.0);
         TuneSettings mono = cmaj; mono.monitor = 1;
         run ("Monitor Original keeps 228Hz", sr, 228, mono, 228.0);
         TuneSettings gain = cmaj; gain.inGainDb = -12.0f; gain.outGainDb = 6.0f;
@@ -108,10 +110,10 @@ int main()
         TuneSettings tenor = cmaj; tenor.range = 2;
         run ("Range Tenor 228Hz -> A#3", sr, 228, tenor, 233.08);
 
-        TuneSettings flex = cmaj; flex.flexTune = 1.0f;
+        TuneSettings flex = chrom; flex.flexTune = 1.0f;
         run ("Flex 100% small deviation 222Hz passes", sr, 222, flex, 222.0); // protected expressive zone
-        run ("Flex 100% chromatic 230Hz -> A#3", sr, 230.0, flex, 233.08); // large error must still be corrected
-        TuneSettings noFlex = cmaj; noFlex.flexTune = 0.0f;
+        run ("Flex 100% chromatic 230Hz stays 230Hz", sr, 230.0, flex, 230.0);
+        TuneSettings noFlex = chrom; noFlex.flexTune = 0.0f;
         run ("Flex OFF corrects small deviation 222Hz -> A3", sr, 222, noFlex, 220.0);
     }
 

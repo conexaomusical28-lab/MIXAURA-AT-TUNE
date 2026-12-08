@@ -136,8 +136,8 @@ static bool loadWav (const std::filesystem::path& path, std::vector<float>& samp
     if (std::memcmp (riff, "RIFF", 4) != 0 || std::memcmp (wave, "WAVE", 4) != 0) return false;
 
     int channels = 0, bits = 0;
-    uint32_t dataSize = 0;
-    uint32_t dataOffset = 0;
+    uint32_t dataSize = 0, dataOffset = 0;
+    f.seekg (12);
     while (f)
     {
         char id[4];
@@ -147,30 +147,29 @@ static bool loadWav (const std::filesystem::path& path, std::vector<float>& samp
         if (! f) break;
         if (std::memcmp (id, "fmt ", 4) == 0)
         {
-            uint16_t format = 0;
-            f.read ((char*) &format, 2);
-            uint16_t channelCount = 0;
-            f.read ((char*) &channelCount, 2);
+            uint16_t format = 0, channelCount = 0, blockAlign = 0, bitsPerSample = 0;
             uint32_t sampleRate = 0;
+            f.read ((char*) &format, 2);
+            f.read ((char*) &channelCount, 2);
             f.read ((char*) &sampleRate, 4);
             f.ignore (6);
-            uint16_t blockAlign = 0, bitsPerSample = 0;
             f.read ((char*) &blockAlign, 2);
             f.read ((char*) &bitsPerSample, 2);
+            if (format != 1) return false;
             channels = channelCount;
             sr = (int) sampleRate;
             bits = bitsPerSample;
-            if (size > 16) f.ignore (size - 16);
+            if (size > 16) f.seekg ((std::streamoff) size - 16, std::ios::cur);
         }
         else if (std::memcmp (id, "data", 4) == 0)
         {
-            dataSize = size;
             dataOffset = (uint32_t) f.tellg();
-            f.ignore (size);
+            dataSize = size;
+            break;
         }
         else
-            f.ignore (size);
-        if ((size & 1) != 0) f.ignore (1);
+            f.seekg (size, std::ios::cur);
+        if ((size & 1) != 0) f.seekg (1, std::ios::cur);
     }
     if (channels < 1 || channels > 2 || dataOffset == 0 || dataSize == 0 || sr <= 0) return false;
     if (bits != 16 && bits != 24 && bits != 32) return false;
@@ -477,7 +476,10 @@ int main()
             if (path.extension() != ".wav") continue;
             const std::string name = path.filename().string();
             if (name.find ("_TUNED.wav") != std::string::npos) continue;
-            voicePaths.push_back (path);
+            std::error_code canonEc;
+            const auto canonical = std::filesystem::weakly_canonical (path, canonEc);
+            if (std::find (voicePaths.begin(), voicePaths.end(), canonical) == voicePaths.end())
+                voicePaths.push_back (canonical);
         }
     }
     for (const auto& path : voicePaths)
