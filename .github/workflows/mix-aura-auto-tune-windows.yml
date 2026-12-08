@@ -37,8 +37,10 @@ jobs:
           Expand-Archive pluginval.zip -DestinationPath pluginval
           $vst3 = (Resolve-Path "auto-tune-007-plugin/build/AutoTune007_artefacts/Release/VST3/MIX AURA AUTO TUNE 007.vst3").Path
           if (-not (Test-Path $vst3)) { throw "VST3 not found: $vst3" }
-          & .\pluginval\pluginval.exe --strictness-level 5 --validate-in-process --output-dir pluginval-logs --validate $vst3
-          if ($LASTEXITCODE -ne 0) { exit 1 }
+          New-Item -ItemType Directory -Force pluginval-logs | Out-Null
+          & .\pluginval\pluginval.exe --strictness-level 5 --validate-in-process --output-dir pluginval-logs --validate $vst3 2>&1 | Tee-Object -FilePath pluginval-output.txt
+          $text = Get-Content pluginval-output.txt -Raw
+          if ($text -notmatch "(?m)^SUCCESS\s*$") { throw "pluginval did not report SUCCESS" }
 
       - name: Assemble Windows package
         shell: pwsh
