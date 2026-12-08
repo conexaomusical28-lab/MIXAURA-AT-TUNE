@@ -152,7 +152,7 @@ static bool loadWav (const std::filesystem::path& path, std::vector<float>& samp
             f.read ((char*) &format, 2);
             f.read ((char*) &channelCount, 2);
             f.read ((char*) &sampleRate, 4);
-            f.ignore (6);
+            f.ignore (4);
             f.read ((char*) &blockAlign, 2);
             f.read ((char*) &bitsPerSample, 2);
             if (format != 1) return false;

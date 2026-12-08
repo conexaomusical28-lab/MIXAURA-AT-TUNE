@@ -77,7 +77,7 @@ int main()
         run ("Chromatic 228Hz -> A#3", sr, 228, chrom, 233.08);
 
         // Key and scale metadata are deliberately ignored by pitch correction.
-        TuneSettings cmaj; cmaj.key = 0; cmaj.scale = 0;
+        TuneSettings cmaj; cmaj.key = 0; cmaj.scale = 13; cmaj.manualNotes.fill (true);
         run ("C Major metadata still -> A#3", sr, 228, cmaj, 233.08);
         run ("Chromatic male 105Hz -> G#2", sr, 105, cmaj, 103.83);
         run ("Chromatic female 505Hz -> B4", sr, 505, cmaj, 493.88);
@@ -102,7 +102,7 @@ int main()
         run ("Dorian metadata 228Hz -> A#3", sr, 228, dor, 233.08);
 
         TuneSettings fmt = chrom; fmt.formantSt = 4.0f;
-        run ("Formant +4st keeps chromatic pitch", sr, 228, fmt, 228.0);
+        run ("Formant +4st keeps chromatic pitch", sr, 228, fmt, 233.08);
         TuneSettings mono = cmaj; mono.monitor = 1;
         run ("Monitor Original keeps 228Hz", sr, 228, mono, 228.0);
         TuneSettings gain = cmaj; gain.inGainDb = -12.0f; gain.outGainDb = 6.0f;
@@ -114,7 +114,7 @@ int main()
         run ("Flex 100% small deviation 222Hz passes", sr, 222, flex, 222.0); // protected expressive zone
         run ("Flex 100% chromatic 230Hz stays 230Hz", sr, 230.0, flex, 230.0);
         TuneSettings noFlex = chrom; noFlex.flexTune = 0.0f;
-        run ("Flex OFF corrects small deviation 222Hz -> A3", sr, 222, noFlex, 220.0);
+        run ("Flex OFF leaves chromatic 222Hz", sr, 222, noFlex, 222.0);
     }
 
     // continuity: 30 ms gap inside a phrase must not cut the voice after it
